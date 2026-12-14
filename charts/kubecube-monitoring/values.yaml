@@ -259,7 +259,7 @@ alertmanager:
   secret:
     annotations: {}
     image:
-      repository: hub.c.163.com/kubecube/kubectl-tools
+      repository: docker.io/kubecube/kubectl-tools
       tag: 1.21.0
       sha: ""
 
@@ -414,7 +414,7 @@ alertmanager:
     ## Image of Alertmanager
     ##
     image:
-      repository: hub.c.163.com/kubecube/alertmanager
+      repository: docker.io/bitnami/alertmanager
       tag: v0.21.0
       sha: ""
 
@@ -650,7 +650,7 @@ grafana:
   adminPassword: kubecube-admin
 
   image:
-    repository: hub.c.163.com/kubecube/grafana
+    repository: docker.io/bitnami/grafana
     tag: 7.5.5
 
   resources:
@@ -697,7 +697,7 @@ grafana:
 
   sidecar:
     image:
-      repository: hub.c.163.com/kubecube/k8s-sidecar
+      repository: docker.io/kubecube/k8s-sidecar
       tag: 1.10.7
       sha: ""
     dashboards:
@@ -1323,7 +1323,7 @@ kubeStateMetrics:
 kube-state-metrics:
   namespaceOverride: ""
   image:
-    repository: hub.c.163.com/kubecube/kube-state-metrics
+    repository: docker.io/bitnami/kube-state-metrics
     tag: v1.9.8
     pullPolicy: IfNotPresent
 
@@ -1385,7 +1385,7 @@ nodeExporter:
 prometheus-node-exporter:
   namespaceOverride: ""
   image:
-    repository: hub.c.163.com/kubecube/node-exporter
+    repository: docker.io/bitnami/node-exporter
     tag: v1.1.2
     pullPolicy: IfNotPresent
   resources:
@@ -1432,7 +1432,7 @@ prometheusOperator:
     patch:
       enabled: true
       image:
-        repository: hub.c.163.com/kubecube/jettech/kube-webhook-certgen
+        repository: docker.io/jettech/kube-webhook-certgen
         tag: v1.5.1-kubecube-v1.0.0-89bdbcea-202301131541-multi
         sha: ""
         pullPolicy: IfNotPresent
@@ -1630,7 +1630,7 @@ prometheusOperator:
   ## Prometheus-operator image
   ##
   image:
-    repository: hub.c.163.com/kubecube/prometheus-operator
+    repository: docker.io/bitnami/prometheus-operator
     tag: v0.47.0
     sha: ""
     pullPolicy: IfNotPresent
@@ -1646,7 +1646,7 @@ prometheusOperator:
   ## Prometheus-config-reloader image to use for config and rule reloading
   ##
   prometheusConfigReloaderImage:
-    repository: hub.c.163.com/kubecube/prometheus-config-reloader
+    repository: docker.io/kubecube/prometheus-config-reloader
     tag: v0.47.0
     sha: ""
 
@@ -1990,7 +1990,7 @@ prometheus:
     ## Image of Prometheus.
     ##
     image:
-      repository: hub.c.163.com/kubecube/prometheus
+      repository: docker.io/bitnami/prometheus
       tag: v2.26.1
       sha: ""
 
@@ -2591,7 +2591,7 @@ prometheusAdapter:
 ##
 prometheus-adapter:
   image:
-    repository: hub.c.163.com/kubecube/k8s-staging-prometheus-adapter/prometheus-adapter
+    repository: docker.io/bitnami/k8s-staging-prometheus-adapter/prometheus-adapter
     tag: v0.8.4
     pullPolicy: IfNotPresent
   resources:
