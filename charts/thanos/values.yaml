@@ -17,8 +17,12 @@ kubeVersion:
 ##
 image:
   registry: docker.io
-  repository: kubecube/thanos
-  tag: v0.22.0
+  repository: thanosio/thanos
+  # v0.22.0's arm64 platform entry is metadata only — every image carrying it
+  # (kubecube's mirror and the upstream tag alike) packs an amd64 ELF, verified
+  # by reading the layer. v0.42.2 is the nearest upstream tag with a real
+  # arm64 build.
+  tag: v0.42.2
   ## Specify a imagePullPolicy. Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
   ## ref: http://kubernetes.io/docs/user-guide/images/#pre-pulling-images
   ##
