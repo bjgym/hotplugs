@@ -260,7 +260,7 @@ alertmanager:
     annotations: {}
     image:
       repository: docker.io/kubecube/kubectl-tools
-      tag: 1.21.0-arm64
+      tag: 1.21.0-arm64v4
       sha: ""
 
 
@@ -1322,9 +1322,44 @@ kubeStateMetrics:
 ##
 kube-state-metrics:
   namespaceOverride: ""
+  # The arm64 cluster runs the upstream v2.6.0 image (the kubecube mirror's
+  # v1.9.8 arm64 entry is mislabeled and crashes). v2 dropped the
+  # --collectors=<name> flags the subchart emits from its values, so every
+  # boolean here is set false and v2's own all-enabled defaults apply.
+  collectors:
+    certificatesigningrequests: false
+    configmaps: false
+    cronjobs: false
+    daemonsets: false
+    deployments: false
+    endpoints: false
+    horizontalpodautoscalers: false
+    ingresses: false
+    jobs: false
+    limitranges: false
+    mutatingwebhookconfigurations: false
+    namespaces: false
+    networkpolicies: false
+    nodes: false
+    persistentvolumeclaims: false
+    persistentvolumes: false
+    poddisruptionbudgets: false
+    pods: false
+    replicasets: false
+    replicationcontrollers: false
+    resourcequotas: false
+    secrets: false
+    services: false
+    statefulsets: false
+    storageclasses: false
+    validatingwebhookconfigurations: false
+    volumeattachments: false
   image:
-    repository: docker.io/kubecube/kube-state-metrics
-    tag: v1.9.8
+    # The kubecube mirror's v1.9.8 arm64 entry is mislabeled (its layer
+    # carries an x86-64 ELF), so the arm64 cluster pulls the upstream
+    # v2.6.0 image instead; the subchart's own collector args match v2.
+    repository: registry.k8s.io/kube-state-metrics/kube-state-metrics
+    tag: v2.6.0
     pullPolicy: IfNotPresent
 
   resources:
