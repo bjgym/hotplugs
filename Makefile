@@ -25,7 +25,7 @@
 #OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 #SOFTWARE.
 
-IMG ?= hub.c.163.com/kubecube/warden-init:latest
+IMG ?= docker-hub.gitee.work/gitee-test/warden-init:v1.8.2
 
 pkg:
 	sh compress.sh
