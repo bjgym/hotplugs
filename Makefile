@@ -26,6 +26,7 @@
 #SOFTWARE.
 
 IMG ?= docker-hub.gitee.work/gitee-test/warden-init:v1.8.2
+.PHONY: pkg images multi-arch-images help test
 
 pkg:
 	sh compress.sh
@@ -34,4 +35,12 @@ images: pkg
 	docker build -f ./Dockerfile -t ${IMG} .
 
 multi-arch-images: pkg
+	@echo "Publishing ${IMG} for linux/arm64 and linux/amd64"
 	docker buildx build -f ./Dockerfile -t ${IMG} --platform=linux/arm64,linux/amd64 . --push
+
+help:
+	@echo "pkg packages all charts locally. images builds a local image."
+	@echo "multi-arch-images publishes ${IMG} to the registry. Override IMG before publishing."
+
+test:
+	sh test-packaging.sh

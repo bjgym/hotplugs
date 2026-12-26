@@ -25,20 +25,19 @@
 #OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 #SOFTWARE.
 
-#!/bin/bash
-
-dir="charts"
-dest="third-charts"
-pkg="third-charts.tar.gz"
-
-rm -rf $dest > /dev/null
-rm $pkg > /dev/null
-mkdir -p $dest
-
-for folder in $dir/*; do
-  if [ -d "$folder" ]; then
-    helm package "$folder" -d $dest/
+set -eu
+stage=$(mktemp -d ./.charts.XXXXXX)
+trap 'rm -f "$stage"/third-charts/*.tgz "$stage/archive"; rmdir "$stage/third-charts" "$stage"' EXIT
+mkdir "$stage/third-charts"
+for folder in charts/*; do
+  [ -d "$folder" ] || continue
+  if ! helm package "$folder" -d "$stage/third-charts"; then
+    echo "Failed to package $folder. Check its Chart.yaml and bundled dependencies." >&2
+    exit 1
   fi
 done
-
-tar czf third-charts.tar.gz third-charts
+set -- "$stage"/third-charts/*.tgz
+[ -f "$1" ] || { echo "No charts found under charts/" >&2; exit 1; }
+tar -czf "$stage/archive" -C "$stage" third-charts
+mv -f "$stage/archive" third-charts.tar.gz
+echo "Packaged $# charts in third-charts.tar.gz"

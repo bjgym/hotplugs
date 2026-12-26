@@ -27,27 +27,35 @@
 #OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 #SOFTWARE.
 
-set -e
-
-# default download_url
-download_url="https://kubecube.nos-eastchina1.126.net/helm-chart/third/third-charts.tar.gz"
-
-if [ ${DOWNLOAD_URL} ];then
-  if [ ${DOWNLOAD_URL} != "" ]; then
-      download_url=${DOWNLOAD_URL}
-  fi
+set -eu
+die() { echo "$*" >&2; exit 1; }
+dest=${CHART_DEST:-/root/helmchartpkg}
+stage=$(mktemp -d)
+trap 'rm -f "$stage"/third-charts/*.tgz "$stage/archive" "$stage/list"; rmdir "$stage/third-charts" "$stage" 2>/dev/null || true' EXIT
+archive=third-charts.tar.gz
+case "${DOWNLOAD_CHARTS:-false}" in
+  true)
+    url=${DOWNLOAD_URL:-https://kubecube.nos-eastchina1.126.net/helm-chart/third/third-charts.tar.gz}
+    echo "Chart source: ${url%%\?*}"
+    archive=$stage/archive
+    wget -q -O "$archive" "$url" || die "Cannot download charts. Check DOWNLOAD_URL and connectivity."
+    ;;
+  false) echo "Chart source: local $archive" ;;
+  *) die "DOWNLOAD_CHARTS must be true or false" ;;
+esac
+tar -tzf "$archive" > "$stage/list" || die "Invalid chart archive. Rebuild with make pkg."
+if grep -Ev '^third-charts/([a-zA-Z0-9._+-]+\.tgz)?$' "$stage/list" | grep -q .; then
+  die "Unexpected archive layout. Supply the output of make pkg."
 fi
-
-if [ ${DOWNLOAD_CHARTS} = "true" ]; then
-  # use remote helm charts to replace of local charts pkg
-  echo "download charts pkg form remote: ${download_url}"
-  wget ${download_url} -O third-charts.tar.gz
-else
-  echo "use local charts pkg"
-fi
-
-tar -xzvf third-charts.tar.gz
-
-cp -r third-charts/. /root/helmchartpkg
-
-echo "helm charts pkg build up completed!"
+tar -xzf "$archive" -C "$stage" || die "Cannot unpack chart archive. Check disk space and archive integrity."
+for name in ${REQUIRED_CHARTS:-elasticsearch kubecube-monitoring logagent logseer thanos}; do
+  set -- "$stage"/third-charts/"$name"-[0-9]*.tgz
+  [ -f "$1" ] || die "Missing required chart $name. Check REQUIRED_CHARTS or rebuild the bundle."
+done
+for chart in "$stage"/third-charts/*.tgz; do
+  tar -tzf "$chart" >/dev/null || die "Corrupt chart ${chart##*/}. Rebuild the bundle."
+  echo "Chart: ${chart##*/}"
+done
+mkdir -p "$dest"
+cp "$stage"/third-charts/*.tgz "$dest/"
+echo "Charts available in $dest"
